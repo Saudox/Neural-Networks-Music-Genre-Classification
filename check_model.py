@@ -5,6 +5,7 @@ from model import Network, cross_entropy
 
 
 def check_gradients():
+    # Compare backpropagation with finite-difference estimates on a tiny network.
     X = np.random.default_rng(42).normal(size=(5, 4))
     y = np.array([0, 1, 2, 1, 0])
     model = Network(4, hidden=5, classes=3)
@@ -31,8 +32,9 @@ def check_gradients():
 
 
 def check_small_batch():
+    # Confirm the network can memorize three training examples from every genre.
     (X, y), _, _ = load_data()
-    # The loader groups clips by genre. Take three from each.
+    # Select examples by their encoded labels; the split is randomly ordered.
     indices = np.concatenate([np.flatnonzero(y == label)[:3] for label in np.unique(y)])
     X, y = X[indices], y[indices]
     model = Network(X.shape[1])

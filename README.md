@@ -16,6 +16,6 @@ python check_model.py
 python train.py
 ```
 
-`train.py` compares learning rates, batch sizes, hidden layer widths and patience using validation accuracy. It then reports test accuracy for the selected configuration and saves the loss comparison to `plots/loss_comparison.png`.
+`train.py` searches the full grid of learning rates, batch sizes, hidden layer widths and patience values using validation accuracy and loss. It then reports test accuracy once for the selected configuration and saves the loss comparison to `plots/loss_comparison.png`.
 
 The dataset, virtual environment and Python cache files are excluded from version control.
