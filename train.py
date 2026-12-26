@@ -1,5 +1,5 @@
 import os
-from itertools import product
+from itertools import chain, product
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,7 +19,6 @@ def train(model, train_data, val_data, lr=0.01, batch_size=32, epochs=100, patie
     stale_epochs = 0
 
     for epoch in range(epochs):
-        # Shuffle each epoch, then update the model one mini-batch at a time.
         order = rng.permutation(len(y))
         for start in range(0, len(y), batch_size):
             batch = order[start:start + batch_size]
@@ -29,7 +28,7 @@ def train(model, train_data, val_data, lr=0.01, batch_size=32, epochs=100, patie
         val_loss = cross_entropy(model.forward(X_val), y_val)
         val_losses.append(val_loss)
         if val_loss < best_loss:
-            # Keep a separate copy because training continues to change the arrays.
+            # Copy the weights before the next batch updates them in place.
             best_loss = val_loss
             best_epoch = epoch + 1
             best_params = [p.copy() for p in (model.W1, model.b1, model.W2, model.b2)]
@@ -37,7 +36,6 @@ def train(model, train_data, val_data, lr=0.01, batch_size=32, epochs=100, patie
         else:
             stale_epochs += 1
 
-        # Stop after the chosen number of epochs without a validation improvement.
         if patience is not None and stale_epochs >= patience:
             break
 
@@ -50,13 +48,11 @@ def train(model, train_data, val_data, lr=0.01, batch_size=32, epochs=100, patie
 
 
 def accuracy(model, data):
-    # Count clips whose most likely output matches the encoded genre.
     X, y = data
     return np.mean(model.forward(X).argmax(axis=1) == y)
 
 
 def save_loss_plot(full_train, full_val, early_train, early_val, path):
-    # Draw both runs and mark the best checkpoint and stopping epoch.
     epochs = np.arange(1, len(full_val) + 1)
     best_epoch = int(np.argmin(early_val)) + 1
     stopped_epoch = len(early_val)
@@ -78,18 +74,20 @@ def save_loss_plot(full_train, full_val, early_train, early_val, path):
 
 def main():
     train_data, val_data, test_data = load_data()
-    configurations = product((0.01, 0.03), (16, 32), (32, 64, 128), (12, 24))
+    original = product((0.01, 0.03), (16, 32), (32, 64, 128), (12, 24), (0.0,))
+    # Keep the best batch size and patience from the first search.
+    extra = product((0.02, 0.03, 0.04, 0.05), (16,), (128, 256), (12,), (0.0, 0.001, 0.003))
     results = []
-    for lr, batch_size, hidden, patience in configurations:
-        model = Network(train_data[0].shape[1], hidden=hidden)
+    for lr, batch_size, hidden, patience, l2 in chain(original, extra):
+        model = Network(train_data[0].shape[1], hidden=hidden, l2=l2)
         train(model, train_data, val_data, lr, batch_size, epochs=1000, patience=patience)
         results.append((accuracy(model, val_data), model.best_loss, model.best_epoch,
-                        model.stopped_epoch, lr, batch_size, hidden, patience))
+                        model.stopped_epoch, lr, batch_size, hidden, patience, l2))
 
     # Choose by validation accuracy, then lower validation loss.
     best = max(results, key=lambda row: (row[0], -row[1]))
-    val_accuracy, val_loss, best_epoch, stopped_epoch, lr, batch_size, hidden, patience = best
-    print("Validation tuning (accuracy, loss, best epoch, stopped epoch, lr, batch, hidden, patience):")
+    val_accuracy, val_loss, best_epoch, stopped_epoch, lr, batch_size, hidden, patience, l2 = best
+    print("Validation tuning (accuracy, loss, best epoch, stopped epoch, lr, batch, hidden, patience, l2):")
     for row in results:
         print(*row)
         if row[3] == 1000:
@@ -97,15 +95,14 @@ def main():
     print("Selected:", best)
 
     # Compare both curves from identical parameters and shuffled batch order.
-    full_model = Network(train_data[0].shape[1], hidden=hidden)
+    full_model = Network(train_data[0].shape[1], hidden=hidden, l2=l2)
     full_train, full_val = train(full_model, train_data, val_data, lr, batch_size, epochs=1000, patience=None)
-    early_model = Network(train_data[0].shape[1], hidden=hidden)
+    early_model = Network(train_data[0].shape[1], hidden=hidden, l2=l2)
     early_train, early_val = train(early_model, train_data, val_data, lr, batch_size, epochs=1000, patience=patience)
     os.makedirs("plots", exist_ok=True)
     save_loss_plot(full_train, full_val, early_train, early_val, "plots/loss_comparison.png")
     print(f"Early stopping best epoch: {early_model.best_epoch}; stopped at: {early_model.stopped_epoch}")
     print(f"Validation accuracy: {val_accuracy:.4f}")
-    # Keep the test set out of the search; evaluate only the selected model.
     print(f"Test accuracy: {accuracy(early_model, test_data):.4f}")
 
 

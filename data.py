@@ -5,7 +5,6 @@ from sklearn.model_selection import train_test_split
 
 
 def load_data(path="features_30_sec.csv"):
-    # Read the CSV and keep only numeric inputs and genre labels.
     with open(path, newline="") as file:
         reader = csv.DictReader(file)
         features = [name for name in reader.fieldnames if name not in ("filename", "length", "label")]

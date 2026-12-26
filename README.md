@@ -16,6 +16,15 @@ python check_model.py
 python train.py
 ```
 
-`train.py` searches the full grid of learning rates, batch sizes, hidden layer widths and patience values using validation accuracy and loss. It then reports test accuracy once for the selected configuration and saves the loss comparison to `plots/loss_comparison.png`.
+`train.py` tunes learning rate, batch size, hidden width and patience, then tries a second grid with L2 regularization using validation accuracy and loss. It then reports test accuracy once for the selected configuration and saves the loss comparison to `plots/loss_comparison.png`.
 
 The dataset, virtual environment and Python cache files are excluded from version control.
+
+## PyTorch bonus
+
+Run the same 57–256–10 network with the settings selected by the NumPy search.
+
+```bash
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python pytorch_bonus.py
+```

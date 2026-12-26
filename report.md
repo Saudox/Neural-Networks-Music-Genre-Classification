@@ -1,12 +1,17 @@
 # Music genre classification
 
+| Student name | Student ID |
+| --- | --- |
+| Ahmed Sherif Abdelmoneim Abdelhameed | 23010197 |
+| Ahmed Sherif Abdelmoneim Ali | 23010199 |
+
 ## Data
 
 We used the 1,000 clips in `features_30_sec.csv`, with 57 numeric features per clip and ten genre labels. We used `train_test_split` with stratification and random state 42: first 70% training and 30% remaining, then split the remainder equally into validation and test. This gives 700 training, 150 validation and 150 test clips. Each feature was standardized using only the training mean and standard deviation.
 
 ## Network
 
-The selected network has 57 inputs, 128 ReLU hidden units and 10 softmax outputs. For input batch $X$:
+The selected network has 57 inputs, 256 ReLU hidden units and 10 softmax outputs. For input batch $X$:
 
 $$
 H = \max(0, XW_1 + b_1), \qquad P = \mathrm{softmax}(HW_2 + b_2).
@@ -24,13 +29,15 @@ $$
 
 The gradient at the output is $D_2=(P-Y)/m$. We backpropagate it through $W_2$, set gradients to zero for inactive ReLU units, and update both weight matrices and biases using mini-batch gradient descent.
 
+For L2 regularization, we add $\lambda W$ to each weight gradient and leave the bias gradients alone. We use plain cross-entropy for both loss curves and for early stopping.
+
 ## Model checks
 
 Central-difference checks passed for all 43 parameters of a 4–5–3 network, with absolute tolerance $10^{-8}$. On the updated split, the 57–64–10 network fit a batch of 30 training clips (three per genre) in 300 updates at learning rate 0.1; its final loss was 0.0125.
 
 ## Hyperparameter tuning
 
-We tested all 24 combinations of learning rate {0.01, 0.03}, batch size {16, 32}, hidden units {32, 64, 128} and patience {12, 24}, with a 1,000 epoch limit. All runs stopped before reaching the limit. The selected model maximized validation accuracy; ties were resolved by lower validation loss.
+We first tested all 24 combinations of learning rate {0.01, 0.03}, batch size {16, 32}, hidden units {32, 64, 128} and patience {12, 24}, with a 1,000 epoch limit. All runs stopped before reaching the limit. The selected model maximized validation accuracy; ties were resolved by lower validation loss.
 
 | Learning rate | Batch | Hidden | Patience | Best epoch | Validation accuracy | Validation loss |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -59,18 +66,46 @@ We tested all 24 combinations of learning rate {0.01, 0.03}, batch size {16, 32}
 | 0.03 | 32 | 128 | 12 | 111 | 78.00% | 0.67546 |
 | 0.03 | 32 | 128 | 24 | 111 | 78.00% | 0.67546 |
 
-The selected setting was learning rate 0.03, batch size 16, 128 hidden units and patience 12. It reached 80.00% validation accuracy and 0.67012 validation loss. The patience 24 run had the same validation result; patience 12 was selected because it stopped sooner.
+The first search reached 80% validation accuracy with 128 hidden units, a learning rate of 0.03, batch size 16 and patience 12.
+
+We kept the batch size and patience fixed and ran a second grid with four learning rates, two hidden widths and three L2 strengths. One setting repeated the first search, giving 47 distinct configurations across both rounds.
+
+| Learning rate | Hidden units | Validation accuracy, L2 = 0 | L2 = 0.001 | L2 = 0.003 |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.02 | 128 | 77.33% | 78.67% | 79.33% |
+| 0.02 | 256 | 80.67% | 80.67% | 82.00% |
+| 0.03 | 128 | 80.00% | 80.00% | 78.67% |
+| 0.03 | 256 | 80.67% | 80.00% | 83.33% |
+| 0.04 | 128 | 78.67% | 80.67% | 80.00% |
+| 0.04 | 256 | 82.00% | 82.67% | 82.67% |
+| 0.05 | 128 | 79.33% | 78.67% | 80.67% |
+| 0.05 | 256 | 81.33% | 82.00% | 84.00% |
+
+With 256 hidden units and a learning rate of 0.05, adding L2 at 0.003 raised validation accuracy from 81.33% to 84.00% (126/150). We chose this model based on validation accuracy.
 
 ## Training curves
 
 ![Loss curves](plots/loss_comparison.png)
 
-Both curves use the selected settings, the same initialization and the same batch order. Without early stopping, training loss continues to fall while validation loss rises after its minimum, showing overfitting. Early stopping stopped at epoch 67 and restored the best parameters from epoch 55. Here it helped avoid continued overfitting and kept the best validation checkpoint.
+Both runs started with the same weights and used the same batch order. Validation loss reached its minimum of 0.57478 at epoch 73. After 12 epochs without improvement, training stopped at epoch 85 and we restored the weights and biases from epoch 73. In the full run, training loss kept falling while validation loss rose to about 0.63.
 
 ## Test results and comparison
 
-The selected network achieved 73.33% test accuracy on the 150 test clips. Part A softmax regression achieved 76.00% on the same split, so softmax was higher by 2.67 percentage points. The neural network had higher validation accuracy, but that did not carry through to the test set.
+| Model | Correct predictions | Test accuracy |
+| --- | ---: | ---: |
+| Part A softmax regression | 114/150 | 76.00% |
+| Original network | 110/150 | 73.33% |
+| Network with 256 hidden units and L2 | 111/150 | 74.00% |
 
-## Conclusion
+The original test score was already known before the second search. We used validation results to choose the new settings and evaluated the selected model on the same test split. The gain of six correct predictions on validation translated to one extra correct prediction on test. Softmax regression still classified three more test clips correctly.
 
-The NumPy network passed its gradient and small-batch checks and reached 80.00% validation accuracy. With this split and search grid, it did not beat Part A softmax on the test set. Early stopping was useful because validation loss began worsening while training loss kept decreasing.
+## PyTorch comparison
+
+We trained the same 57–256–10 network in PyTorch using the same split, initial weights and mini-batch order. We used SGD with a learning rate of 0.05, batches of 16 and L2 regularization of 0.003 on the weights. PyTorch's cross-entropy loss takes the output logits directly.
+
+| Implementation | Validation accuracy | Test accuracy |
+| --- | ---: | ---: |
+| NumPy | 84.00% | 74.00% |
+| PyTorch | 84.00% | 74.00% |
+
+Both runs stopped at epoch 85 after 12 epochs without improvement and restored the weights from epoch 73. They predicted the same genre for all 150 test clips, including the 39 they misclassified.
