@@ -1,0 +1,69 @@
+:root { color-scheme: dark; --ink: #f4f1e8; --muted: #bbb9b1; --gold: #ffcf3f; --rule: #3c3c40; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #171719; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { width: min(100% - 40px, 1024px); margin: auto; }
+nav, .bar, header { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+nav, footer, .label, button, table, .scores, dl, .count { font: 600 14px/1.45 ui-monospace, "Courier New", monospace; }
+nav, footer { padding: 20px 0; }
+a { color: var(--ink); text-underline-offset: 4px; }
+a:hover, .label, h1 span { color: var(--gold); }
+header, section { border-top: 1px solid var(--rule); padding: 32px 0; }
+header { overflow: hidden; }
+.label { text-transform: uppercase; letter-spacing: .07em; font-size: 12px; }
+h1, h2 { margin: 0; line-height: 1.08; letter-spacing: -.045em; }
+h1 { margin-top: 8px; font-size: clamp(36px, 7vw, 76px); }
+h2 { font-size: clamp(24px, 3vw, 32px); }
+.label + h2 { margin-top: 10px; }
+p { margin: 12px 0 0; max-width: 66ch; color: var(--muted); }
+.record {
+  flex: none; width: clamp(136px, 19vw, 185px); aspect-ratio: 1; display:grid; place-items:center;
+  background: repeating-radial-gradient(circle, transparent 0 2px, #ffffff20 2px 3px, transparent 3px 5px),
+    conic-gradient(from 24deg, #060607, #59595e 13%, #0b0b0e 22%, #070708 52%, #56575b 63%, #060607 76%);
+  border-radius: 50%; border: 5px solid #090909; box-shadow: 0 0 0 1px var(--rule);
+  margin-right: 3%; transform: rotate(14deg);
+}
+.record div { width: 44%; aspect-ratio: 1; background: var(--gold); color: #171719; border-radius: 50%; text-align: center; align-content: center; font: bold 10px/1.5 monospace; }
+.switch { display: flex; gap: 4px; background: #252529; padding: 4px; border-radius: 9px; }
+button { cursor: pointer; color: var(--muted); background: none; border: 0; padding: 10px 14px; border-radius: 5px; }
+button:hover { color: white; }
+.switch [aria-pressed=true] { background: var(--ink); color: #171719; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 28px; margin-top: 20px; }
+table { width: 100%; border-spacing: 4px; table-layout: fixed; text-align: center; }
+th { font-size: 12px; color: var(--muted); padding: 3px 0; }
+th:first-child { text-align: left; }
+td { padding: 0; }
+td button { width: 100%; padding: 9px 0; color: var(--ink); background: var(--color); }
+td button:hover, button:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+td button[aria-pressed=true] { color: #171719; background: var(--gold); }
+#detail { border: 1px solid var(--rule); border-radius: 12px; padding: 24px; background: #202023; align-self: center; }
+#detail strong { display: block; font-size: 62px; line-height: 1.15; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.count, footer { color: var(--muted); }
+dl { margin: 18px 0 0; }
+dl div { display: flex; justify-content: space-between; border-top: 1px solid var(--rule); padding: 7px 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+.scores { margin-top: 22px; }
+.scores div { display: grid; grid-template-columns: 135px 1fr 86px 64px; align-items: center; gap: 16px; margin: 12px 0; }
+.scores b { background: var(--rule); }
+.scores i { display: block; background: #65d697; height: 14px; }
+.scores div:first-child i { background: var(--gold); }
+.scores span { text-align: right; }
+footer { border-top: 1px solid var(--rule); }
+@media (max-width: 780px) {
+  .layout { grid-template-columns: 1fr; gap: 14px; }
+  .bar { align-items: start; flex-direction: column; }
+  .switch { width: 100%; }
+  .switch button { flex: 1; padding: 10px 0; }
+  #detail { padding: 16px; }
+  #detail strong { font-size: 44px; }
+}
+@media (max-width: 560px) {
+  main { width: calc(100% - 24px); }
+  header, section { padding: 22px 0; }
+  .record { display: none; }
+  nav, footer, .label, button, .scores { font-size: clamp(10px, 3.1vw, 13px); }
+  th { font-size: 10px; }
+  table { border-spacing: 3px; }
+  .scores div { grid-template-columns: 9.5em 1fr 6.5em 4em; gap: 6px; }
+  p { font-size: 14px; }
+}

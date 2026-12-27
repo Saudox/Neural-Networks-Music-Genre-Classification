@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171719">
+  <title>Genre classifier · Experiment explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="explorer.js"></script>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="https://github.com/Saudox/Neural-Networks-Music-Genre-Classification">↖ Source on GitHub</a>
+      <a href="https://github.com/Saudox/Neural-Networks-Music-Genre-Classification/blob/main/experiments.md">Experiment notes ↗</a>
+    </nav>
+    <header>
+      <div>
+        <div class="label">GTZAN &nbsp; / &nbsp; 10 genres &nbsp; / &nbsp; 1,000 clips</div>
+        <h1>Genre classifier<span>.</span></h1>
+        <p>We trained a neural network on 57 features from each clip. Explore all 47 configurations and see how the best one held up on unseen music.</p>
+      </div>
+      <div class="record" aria-hidden="true"><div>30 SEC<br>●<br>GTZAN</div></div>
+    </header>
+    <section aria-labelledby="search-title">
+      <div class="bar">
+        <h2 id="search-title">Validation accuracy</h2>
+        <div class="switch" role="group" aria-label="Experiment round">
+          <button id="first" aria-pressed="false">01 &nbsp; Initial search</button>
+          <button id="second" aria-pressed="true">02 &nbsp; L2 tuning</button>
+        </div>
+      </div>
+      <p id="hint">Select a score to inspect a run. Darker cells mean fewer correct predictions.</p>
+      <div class="layout">
+        <div id="grid"></div>
+        <div id="detail" aria-live="polite"></div>
+      </div>
+      <noscript>Enable JavaScript to compare runs, or use the experiment notes above.</noscript>
+    </section>
+    <section aria-labelledby="test-title">
+      <div class="label">Final comparison &nbsp; / &nbsp; 150 test clips</div>
+      <h2 id="test-title">The baseline won by three clips.</h2>
+      <p>Our tuned network got six more validation clips right than the first network, but only one more on the test set. NumPy and PyTorch agreed on every test prediction, including the 39 mistakes.</p>
+      <div class="scores">
+        <div>Softmax <b><i style="width:76%"></i></b> <strong>114 / 150</strong> <span>76%</span></div>
+        <div>First network <b><i style="width:73.33%"></i></b> <strong>110 / 150</strong> <span>73.33%</span></div>
+        <div>Tuned network <b><i style="width:74%"></i></b> <strong>111 / 150</strong> <span>74%</span></div>
+      </div>
+    </section>
+    <footer>700 training &nbsp; / &nbsp; 150 validation &nbsp; / &nbsp; 150 test</footer>
+  </main>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 We wrote a neural network in NumPy and checked it against PyTorch. Both versions started from the same weights, saw the same mini-batches and made the same predictions on all 150 test clips. That includes the 39 they got wrong.
 
+[Explore the 47 configurations](https://saudox.github.io/Neural-Networks-Music-Genre-Classification/) by learning rate, layer width and regularization.
+
 | Model | Test accuracy |
 | --- | ---: |
 | Softmax regression baseline | 76% |
