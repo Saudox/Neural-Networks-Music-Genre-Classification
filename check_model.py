@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 
 from data import load_data
@@ -52,4 +54,7 @@ if __name__ == "__main__":
     check_gradients()
     check_gradients(l2=0.003)
     print("Gradient check passed")
-    check_small_batch()
+    if Path("features_30_sec.csv").is_file():
+        check_small_batch()
+    else:
+        print("Skipping the small batch check. Add features_30_sec.csv to run it.")

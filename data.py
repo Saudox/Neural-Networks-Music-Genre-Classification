@@ -13,7 +13,7 @@ def load_data(path="features_30_sec.csv"):
     X = np.array([[row[name] for name in features] for row in rows], dtype=float)
     _, y = np.unique([row["label"] for row in rows], return_inverse=True)
 
-    # Match Part A: reserve 30%, then split that remainder evenly.
+    # Split the held-out 30% equally between validation and test.
     X_train, X_rest, y_train, y_rest = train_test_split(
         X, y, test_size=0.30, stratify=y, random_state=42
     )

@@ -1,9 +1,6 @@
-# Music genre classification
+# Experiment notes
 
-| Student name | Student ID |
-| --- | --- |
-| Ahmed Sherif Abdelmoneim Abdelhameed | 23010197 |
-| Ahmed Sherif Abdelmoneim Ali | 23010199 |
+By Ahmed Sherif Abdelmoneim Abdelhameed and Ahmed Sherif Abdelmoneim Ali.
 
 ## Data
 
@@ -93,7 +90,7 @@ Both runs started with the same weights and used the same batch order. Validatio
 
 | Model | Correct predictions | Test accuracy |
 | --- | ---: | ---: |
-| Part A softmax regression | 114/150 | 76.00% |
+| Softmax regression | 114/150 | 76.00% |
 | Original network | 110/150 | 73.33% |
 | Network with 256 hidden units and L2 | 111/150 | 74.00% |
 
